@@ -35,7 +35,26 @@ Si vous modifiez un de ces dépôts, gardez-lui son défaut et rien d'autre. Sin
 
 ## Installation
 
-À compléter.
+Prérequis : Python 3.14 et git en ligne de commande.
+
+```
+git clone https://github.com/ili2z78/audit-hygiene-depots.git
+cd audit-hygiene-depots
+python -m venv .venv
+```
+
+Activer le venv :
+
+- Windows (PowerShell) : `.venv\Scripts\activate`
+- Linux / macOS : `source .venv/bin/activate`
+
+Puis installer les dépendances :
+
+```
+pip install -r requirements.txt
+```
+
+Sous Windows, si PowerShell refuse d'activer le venv (« l'exécution de scripts est désactivée »), lancer une fois `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 
 ## Utilisation
 
