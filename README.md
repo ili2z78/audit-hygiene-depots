@@ -17,6 +17,22 @@ Plateforme choisie : **GitHub**
 
 Chacun relit le code des autres avant la soutenance.
 
+## Organisation de test
+
+L'outil est testé sur l'organisation [acme-demo-ilian](https://github.com/acme-demo-ilian). Elle contient 5 dépôts publics. Chacun a un seul défaut, celui de son nom :
+
+| Dépôt | README | Licence | CI | `main` protégée | Constat attendu |
+|---|---|---|---|---|---|
+| `repo-conforme` | oui | oui | oui | oui | aucun |
+| `repo-sans-readme` | non | oui | oui | oui | `no_readme` |
+| `repo-sans-licence` | oui | non | oui | oui | `no_license` |
+| `repo-sans-ci` | oui | oui | non | oui | `no_ci` |
+| `repo-non-protege` | oui | oui | oui | non | `unprotected_default` |
+
+La CI de ces dépôts est un workflow minimal (`.github/workflows/ci.yml`). La protection est une règle de branche classique sur `main` (« Require a pull request before merging »).
+
+Si vous modifiez un de ces dépôts, gardez-lui son défaut et rien d'autre. Sinon l'audit ne donnera plus le résultat attendu.
+
 ## Installation
 
 À compléter.
