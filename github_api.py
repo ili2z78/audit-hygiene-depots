@@ -40,7 +40,30 @@ def list_repos(session, api_url, org, timeout_s):
     Chaque élément : {"name", "default_branch", "clone_url"}.
     Lève ApiError sur 404, 401, 403, 429 ou erreur réseau.
     """
-    raise NotImplementedError
+    url = f"{api_url}/orgs/{org}/repos"
+    params = {"per_page": 100}
+    repos = []
+    while url:
+        log.debug("GET %s", url)
+        response = session.get(url, params=params, timeout=timeout_s)
+        response.raise_for_status()
+        for repo in response.json():
+            if repo["archived"] or repo["fork"]:
+                log.info("%s exclu (archivé ou fork)", repo["name"])
+                continue
+            repos.append({
+                "name": repo["name"],
+                "default_branch": repo["default_branch"],
+                "clone_url": repo["clone_url"],
+            })
+        # la page suivante est dans l'en-tête Link, requests le découpe pour nous
+        if "next" in response.links:
+            url = response.links["next"]["url"]
+            params = None  # l'URL "next" contient déjà per_page et page
+        else:
+            url = None
+    log.info("%d dépôts trouvés dans %s", len(repos), org)
+    return repos
 
 
 def is_protected(session, api_url, owner, repo, branch, timeout_s):
