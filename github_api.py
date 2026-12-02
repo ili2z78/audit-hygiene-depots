@@ -60,17 +60,21 @@ def list_repos(session, api_url, org, timeout_s):
 
     GET {api_url}/orgs/{org}/repos?per_page=100, en suivant response.links["next"].
     Exclut les dépôts archivés et les forks.
-    Chaque élément : {"name", "default_branch", "clone_url"}.
+    Renvoie (repos, excluded) :
+    - repos : liste de {"name", "default_branch", "clone_url"}
+    - excluded : noms des dépôts exclus (archivés ou forks), pour le résumé du rapport
     Lève ApiError sur 404, 401, 403, 429 ou erreur réseau.
     """
     url = f"{api_url}/orgs/{org}/repos"
     params = {"per_page": 100}
     repos = []
+    excluded = []
     while url:
         response = api_get(session, url, params, timeout_s)
         for repo in response.json():
             if repo["archived"] or repo["fork"]:
                 log.info("%s exclu (archivé ou fork)", repo["name"])
+                excluded.append(repo["name"])
                 continue
             repos.append({
                 "name": repo["name"],
@@ -83,8 +87,8 @@ def list_repos(session, api_url, org, timeout_s):
             params = None  # l'URL "next" contient déjà per_page et page
         else:
             url = None
-    log.info("%d dépôts trouvés dans %s", len(repos), org)
-    return repos
+    log.info("%d dépôts trouvés dans %s, %d exclus", len(repos), org, len(excluded))
+    return repos, excluded
 
 
 def is_protected(session, api_url, owner, repo, branch, timeout_s):
