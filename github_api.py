@@ -92,4 +92,8 @@ def is_protected(session, api_url, owner, repo, branch, timeout_s):
 
     GET {api_url}/repos/{owner}/{repo}/branches/{branch}, champ "protected".
     """
-    raise NotImplementedError
+    url = f"{api_url}/repos/{owner}/{repo}/branches/{branch}"
+    response = api_get(session, url, None, timeout_s)
+    protected = response.json()["protected"]
+    log.debug("%s/%s : branche %s protégée = %s", owner, repo, branch, protected)
+    return protected
