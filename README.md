@@ -17,6 +17,29 @@ Plateforme choisie : **GitHub**
 
 Chacun relit le code des autres avant la soutenance.
 
+### Avancement
+
+| Partie | État |
+|---|---|
+| `github_api.py` | Fait : `make_session`, `list_repos`, `is_protected`, `api_get`. Reste : séparer les erreurs fatales des erreurs sur un seul dépôt, enregistrer des réponses de l'API pour la démo |
+| `git_files.py`, `checks.py` | À faire |
+| `repoaudit.py` | À faire |
+| CI, `expected.json`, `docs/conception.md` | À faire |
+
+### Utiliser `github_api.py`
+
+```python
+import github_api
+
+session = github_api.make_session()
+repos, excluded = github_api.list_repos(session, api_url, org, timeout_s)
+protected = github_api.is_protected(session, api_url, org, repo["name"], repo["default_branch"], timeout_s)
+```
+
+- `repos` : liste de `{"name", "default_branch", "clone_url"}`, sans forks ni archivés
+- `excluded` : noms des dépôts archivés ou forks
+- toute erreur de l'API (401, 403, 404, 429, timeout, réseau) lève `github_api.ApiError`
+
 ## Organisation de test
 
 L'outil est testé sur l'organisation [acme-demo-ilian](https://github.com/acme-demo-ilian). Elle contient 5 dépôts publics. Chacun a un seul défaut, celui de son nom :
