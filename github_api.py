@@ -15,6 +15,29 @@ class ApiError(Exception):
     """Erreur qui empêche l'audit (404, 401, 403, 429, réseau) : code de sortie 2."""
 
 
+def api_get(session, url, params, timeout_s):
+    """Fait un GET et transforme toute erreur en ApiError.
+
+    Renvoie la réponse si le code est 2xx.
+    """
+    log.debug("GET %s", url)
+    try:
+        response = session.get(url, params=params, timeout=timeout_s)
+    except requests.Timeout:
+        raise ApiError(f"timeout après {timeout_s} s")
+    except requests.ConnectionError:
+        raise ApiError("connexion impossible à l'API")
+    if response.status_code == 401:
+        raise ApiError("token invalide (401)")
+    if response.status_code == 404:
+        raise ApiError("introuvable (404)")
+    if response.status_code in (403, 429):
+        raise ApiError(f"accès refusé ou quota épuisé ({response.status_code})")
+    if not response.ok:
+        raise ApiError(f"erreur HTTP {response.status_code}")
+    return response
+
+
 def make_session():
     """Crée une requests.Session avec l'en-tête Authorization: Bearer <token>.
 
@@ -44,9 +67,7 @@ def list_repos(session, api_url, org, timeout_s):
     params = {"per_page": 100}
     repos = []
     while url:
-        log.debug("GET %s", url)
-        response = session.get(url, params=params, timeout=timeout_s)
-        response.raise_for_status()
+        response = api_get(session, url, params, timeout_s)
         for repo in response.json():
             if repo["archived"] or repo["fork"]:
                 log.info("%s exclu (archivé ou fork)", repo["name"])
