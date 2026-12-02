@@ -21,7 +21,15 @@ def make_session():
     Le token est lu dans os.environ["GITHUB_TOKEN"] (ou .get si on accepte sans token).
     Le token ne doit jamais être logué ni mis dans une URL.
     """
-    raise NotImplementedError
+    session = requests.Session()
+    session.headers["Accept"] = "application/vnd.github+json"
+    token = os.environ.get("GITHUB_TOKEN")
+    if token:
+        session.headers["Authorization"] = f"Bearer {token}"
+        log.info("GITHUB_TOKEN défini")
+    else:
+        log.warning("GITHUB_TOKEN absent : appels anonymes, limités à 60 par heure")
+    return session
 
 
 def list_repos(session, api_url, org, timeout_s):
