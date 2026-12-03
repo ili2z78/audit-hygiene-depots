@@ -38,6 +38,16 @@ def parse_args(argv=None):
         parser.error("--limit doit être un entier supérieur ou égal à 1")
     return args
 
+def exit_code(results, errors, fail_on):
+    """2 si au moins une erreur, 1 si un constat est dans fail_on, sinon 0."""
+    if errors:
+        return 2
+    for repo in results:
+        for finding in repo["findings"]:
+            if finding in fail_on:
+                return 1
+    return 0
+
 
 def load_config(path):
     """Lit le JSON de config et vérifie les clés (api_url, fail_on, exclude_repos,
@@ -54,10 +64,6 @@ def render_text(report):
     """Rapport lisible pour le terminal."""
     raise NotImplementedError
 
-
-def exit_code(results, errors, fail_on):
-    """2 si au moins une erreur, 1 si un constat est dans fail_on, sinon 0."""
-    raise NotImplementedError
 
 
 def main(argv=None):
