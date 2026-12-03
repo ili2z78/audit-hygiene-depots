@@ -9,6 +9,10 @@ import logging
 import os
 import sys
 
+import checks
+import git_files
+import github_api
+
 log = logging.getLogger("repoaudit")
 
 CHECKS = ["no_ci", "no_readme", "no_license", "unprotected_default"]
@@ -154,12 +158,91 @@ def render_text(report):
     lines.append(f"Code de sortie : {report['exit_code']}")
     return "\n".join(lines)
 
+def audit_repo(session, config, org, repo):
+    """Audite un dépôt : renvoie {name, default_branch, findings}.
+
+    Lève git_files.GitError ou github_api.ApiError si le dépôt n'a pas pu être audité.
+    """
+    timeout = config["timeout_s"]
+    branch = repo["default_branch"]
+    path = git_files.clone_bare(repo["clone_url"], config["cache_dir"], repo["name"], timeout)
+    root_files = git_files.list_root_files(path, branch, timeout)
+    workflows = git_files.list_workflows(path, branch, timeout)
+    protected = github_api.is_protected(session, config["api_url"], org, repo["name"], branch, timeout)
+    findings = checks.findings_for(root_files, workflows, protected)
+    return {"name": repo["name"], "default_branch": branch, "findings": findings}
+
 
 def main(argv=None):
     """Enchaîne : arguments, config, logs, liste des dépôts, audit de chaque dépôt,
     rapport sur stdout (ou --output), sys.exit(code)."""
-    raise NotImplementedError
+    args = parse_args(argv)
+    logging.basicConfig(
+        level=logging.DEBUG if args.verbose else logging.INFO,
+        format="%(levelname)s %(name)s : %(message)s",
+        stream=sys.stderr,
+    )
 
+    if args.plateforme != "github":
+        log.error("plateforme %s non prise en charge : seul github est implémenté", args.plateforme)
+        sys.exit(2)
+
+    try:
+        config = load_config(args.config)
+    except ConfigError as e:
+        log.error("configuration invalide : %s", e)
+        sys.exit(2)
+    session = github_api.make_session()
+    try:
+        repos, excluded = github_api.list_repos(
+            session, config["api_url"], args.organisation, config["timeout_s"])
+    except github_api.ApiError as e:
+        log.error("impossible de lister les dépôts : %s", e)
+        sys.exit(2)
+
+    to_audit = []
+    for repo in repos:
+        if repo["name"] in config["exclude_repos"]:
+            log.info("%s exclu par la configuration", repo["name"])
+            excluded.append(repo["name"])
+        else:
+            to_audit.append(repo)
+    if args.limit is not None:
+        to_audit = to_audit[:args.limit]
+    results = []
+    errors = []
+    for repo in to_audit:
+        log.info("audit de %s", repo["name"])
+        try:
+            results.append(audit_repo(session, config, args.organisation, repo))
+        except github_api.ApiError as e:
+            if e.fatal:
+                log.error("audit interrompu : %s", e)
+                sys.exit(2)
+            log.warning("%s non audité : %s", repo["name"], e)
+            errors.append({"repository": repo["name"], "error": str(e)})
+        except git_files.GitError as e:
+            log.warning("%s non audité : %s", repo["name"], e)
+            errors.append({"repository": repo["name"], "error": str(e)})
+    code = exit_code(results, errors, config["fail_on"])
+    report = build_report("github", args.organisation, results, errors, excluded, code)
+    if args.format == "json":
+        text = json.dumps(report, indent=2, ensure_ascii=False)
+    else:
+        text = render_text(report)
+
+    if args.output:
+        try:
+            os.makedirs(os.path.dirname(args.output) or ".", exist_ok=True)
+            with open(args.output, "w", encoding="utf-8") as f:
+                f.write(text + "\n")
+        except OSError as e:
+            log.error("impossible d'écrire le rapport dans %s : %s", args.output, e)
+            sys.exit(2)
+        log.info("rapport écrit dans %s", args.output)
+    else:
+        sys.stdout.write(text + "\n")
+    sys.exit(code)        
 
 if __name__ == "__main__":
     main()
