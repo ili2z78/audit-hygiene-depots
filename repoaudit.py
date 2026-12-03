@@ -133,8 +133,26 @@ def build_report(platform, org, results, errors, excluded, code):
 
 def render_text(report):
     """Rapport lisible pour le terminal."""
-    raise NotImplementedError
-
+    s = report["summary"]
+    by_check = ", ".join(f"{check} {count}" for check, count in s["by_check"].items())
+    lines = [
+        f"repoaudit : {report['platform']} / {report['organization']}",
+        f"{s['repositories']} dépôts : {s['audited']} audités, {s['excluded']} exclus, "
+        f"{s['errors']} en erreur, {s['non_compliant']} non conformes",
+        f"Par contrôle : {by_check}",
+        "",
+    ]
+    for repo in report["repositories"]:
+        findings = ", ".join(repo["findings"]) or "conforme"
+        lines.append(f"  {repo['name']} ({repo['default_branch']}) : {findings}")
+    if report["errors"]:
+        lines.append("")
+        lines.append("Erreurs :")
+        for err in report["errors"]:
+            lines.append(f"  {err['repository']} : {err['error']}")
+    lines.append("")
+    lines.append(f"Code de sortie : {report['exit_code']}")
+    return "\n".join(lines)
 
 
 def main(argv=None):
