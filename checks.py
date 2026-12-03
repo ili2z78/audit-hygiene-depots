@@ -10,9 +10,11 @@ def no_ci(workflow_files):
 
 
 def no_readme(root_files):
-    """Aucun fichier README* à la racine."""
-    raise NotImplementedError
-
+    for name in root_files:
+        if name.upper().startswith("README"):
+            return False
+    return True        
+        
 
 def no_license(root_files):
     """Aucun fichier LICENSE* ou COPYING* à la racine."""
