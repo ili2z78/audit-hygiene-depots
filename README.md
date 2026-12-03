@@ -10,10 +10,10 @@ Plateforme choisie : **GitHub**
 
 | Qui | Partie | Fichiers |
 |---|---|---|
-| Ilian | Appels à l'API GitHub : liste paginée des dépôts, exclusion des forks et archivés, protection de branche, gestion des erreurs HTTP (401, 403, 404, 429) | `github_api.py` |
-| Tom | Appels à git : clone partiel, `git ls-tree`, timeout, cache ; les 4 contrôles | `git_files.py`, `checks.py` |
-| Romain | Ligne de commande, config, logs, rapport JSON/texte, codes de sortie | `repoaudit.py` |
-| Tous | Organisation de test, pipeline CI, `docs/conception.md`, README | |
+| Ilian | Appels à l'API GitHub : liste paginée des dépôts, exclusion des forks et archivés, protection de branche, erreurs HTTP. Organisation de test, pipeline CI, token `AUDIT_TOKEN`, `expected.json`, réponses de l'API enregistrées pour la démo. Extension : rapport partiel quand le quota s'épuise | `github_api.py`, `.github/workflows/ci.yml` |
+| Tom | Appels à git : clone partiel, `git ls-tree`, timeout, cache ; les 4 contrôles. Extension : branches mortes. Bonus : tests pytest des contrôles | `git_files.py`, `checks.py` |
+| Romain | Ligne de commande, config, logs, rapport JSON/texte, codes de sortie. Extension : export CSV. Bonus : tests pytest de `exit_code` | `repoaudit.py` |
+| Tous | `docs/conception.md`, README (utilisation, limites, usage de l'IA), préparation de la soutenance | |
 
 Chacun relit le code des autres avant la soutenance.
 
@@ -21,7 +21,7 @@ Chacun relit le code des autres avant la soutenance.
 
 | Partie | État |
 |---|---|
-| `github_api.py` | Fait : `make_session`, `list_repos`, `is_protected`, `api_get`. Reste : séparer les erreurs fatales des erreurs sur un seul dépôt, enregistrer des réponses de l'API pour la démo |
+| `github_api.py` | Fait : `make_session`, `list_repos`, `is_protected`, `api_get`, erreurs fatales / non fatales. Reste : 403 quota ou accès interdit, réponse non JSON, réponses enregistrées pour la démo |
 | `git_files.py`, `checks.py` | À faire |
 | `repoaudit.py` | À faire |
 | CI, `expected.json`, `docs/conception.md` | À faire |
@@ -38,7 +38,7 @@ protected = github_api.is_protected(session, api_url, org, repo["name"], repo["d
 
 - `repos` : liste de `{"name", "default_branch", "clone_url"}`, sans forks ni archivés
 - `excluded` : noms des dépôts archivés ou forks
-- toute erreur de l'API (401, 403, 404, 429, timeout, réseau) lève `github_api.ApiError`
+- toute erreur de l'API lève `github_api.ApiError`. Une erreur de `list_repos` arrête l'audit. Pour `is_protected`, si `e.fatal` est faux (ex. 404 sur un dépôt vide), seul ce dépôt va dans `errors` et l'audit continue ; si `e.fatal` est vrai (401, quota, réseau), on arrête. Dans tous les cas, sortie en 2
 
 ## Organisation de test
 
