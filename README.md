@@ -21,7 +21,7 @@ Chacun relit le code des autres avant la soutenance.
 
 | Partie | État |
 |---|---|
-| `github_api.py` | Fait : `make_session`, `list_repos`, `is_protected`, `api_get`, erreurs fatales / non fatales. Reste : 403 quota ou accès interdit, réponse non JSON, réponses enregistrées pour la démo |
+| `github_api.py` | Fait : `make_session`, `list_repos`, `is_protected`, `api_get`, erreurs fatales / non fatales, 403 quota ou accès interdit, réponse non JSON. Reste : réponses enregistrées pour la démo |
 | `git_files.py`, `checks.py` | À faire |
 | `repoaudit.py` | À faire |
 | CI, `expected.json`, `docs/conception.md` | À faire |
