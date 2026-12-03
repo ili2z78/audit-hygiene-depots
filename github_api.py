@@ -12,7 +12,17 @@ log = logging.getLogger(__name__)
 
 
 class ApiError(Exception):
-    """Erreur qui empêche l'audit (404, 401, 403, 429, réseau) : code de sortie 2."""
+    """Erreur de l'API GitHub.
+
+    fatal=True : l'audit entier ne peut pas continuer (token invalide, quota épuisé,
+    réseau injoignable). fatal=False : seul l'appel en cours a échoué (ex. 404 sur la
+    branche d'un dépôt vide), le dépôt va dans errors et l'audit des autres continue.
+    Dans les deux cas l'outil finit en code 2.
+    """
+
+    def __init__(self, message, fatal=True):
+        super().__init__(message)
+        self.fatal = fatal
 
 
 def api_get(session, url, params, timeout_s):
@@ -30,11 +40,11 @@ def api_get(session, url, params, timeout_s):
     if response.status_code == 401:
         raise ApiError("token invalide (401)")
     if response.status_code == 404:
-        raise ApiError("introuvable (404)")
+        raise ApiError("introuvable (404)", fatal=False)
     if response.status_code in (403, 429):
         raise ApiError(f"accès refusé ou quota épuisé ({response.status_code})")
     if not response.ok:
-        raise ApiError(f"erreur HTTP {response.status_code}")
+        raise ApiError(f"erreur HTTP {response.status_code}", fatal=False)
     return response
 
 
@@ -63,14 +73,17 @@ def list_repos(session, api_url, org, timeout_s):
     Renvoie (repos, excluded) :
     - repos : liste de {"name", "default_branch", "clone_url"}
     - excluded : noms des dépôts exclus (archivés ou forks), pour le résumé du rapport
-    Lève ApiError sur 404, 401, 403, 429 ou erreur réseau.
+    Toute erreur ici est fatale : sans la liste des dépôts, il n'y a pas d'audit.
     """
     url = f"{api_url}/orgs/{org}/repos"
     params = {"per_page": 100}
     repos = []
     excluded = []
     while url:
-        response = api_get(session, url, params, timeout_s)
+        try:
+            response = api_get(session, url, params, timeout_s)
+        except ApiError as e:
+            raise ApiError(f"organisation {org} : {e}", fatal=True) from None
         for repo in response.json():
             if repo["archived"] or repo["fork"]:
                 log.info("%s exclu (archivé ou fork)", repo["name"])
@@ -95,6 +108,7 @@ def is_protected(session, api_url, owner, repo, branch, timeout_s):
     """Renvoie True si la branche est protégée.
 
     GET {api_url}/repos/{owner}/{repo}/branches/{branch}, champ "protected".
+    Lève ApiError : si e.fatal est False, seul ce dépôt est en erreur.
     """
     url = f"{api_url}/repos/{owner}/{repo}/branches/{branch}"
     response = api_get(session, url, None, timeout_s)
