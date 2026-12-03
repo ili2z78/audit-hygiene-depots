@@ -14,9 +14,29 @@ CHECKS = ["no_ci", "no_readme", "no_license", "unprotected_default"]
 
 
 def parse_args(argv=None):
-    """Arguments : plateforme (github|gitlab), organisation, --config, --limit,
-    --format (json|text), --output, --verbose."""
-    raise NotImplementedError
+    """Arguments : plateforme (github|gitlab), organisation, --config, --limit, --format (json|text), --output, --verbose."""
+    parser = argparse.ArgumentParser(
+        prog="repoaudit",
+        description="Audit d'hygiène des dépôts d'une organisation GitHub.",
+    )
+    parser.add_argument("plateforme", choices=["github", "gitlab"],
+                        help="forge à auditer")
+    parser.add_argument("organisation",
+                        help="nom de l'organisation GitHub")
+    parser.add_argument("--config", default=None,
+                        help="configuration JSON (défaut : repoaudit.json s'il existe)")
+    parser.add_argument("--limit", type=int, default=None,
+                        help="nombre maximum de dépôts audités")
+    parser.add_argument("--format", choices=["json", "text"], default="text",
+                        help="format du rapport (défaut : text)")
+    parser.add_argument("--output", default=None,
+                        help="fichier où écrire le rapport (défaut : stdout)")
+    parser.add_argument("--verbose", action="store_true",
+                        help="logs DEBUG (chaque appel API et commande git)")
+    args = parser.parse_args(argv)
+    if args.limit is not None and args.limit < 1:
+        parser.error("--limit doit être un entier supérieur ou égal à 1")
+    return args
 
 
 def load_config(path):
