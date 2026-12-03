@@ -98,9 +98,37 @@ def load_config(path):
     return config
 
 
-def build_report(platform, org, results, errors, excluded):
-    """Construit le dict du rapport (voir le format dans le sujet)."""
-    raise NotImplementedError
+def build_report(platform, org, results, errors, excluded, code):
+    """Construit le dict du rapport (voir le format dans le sujet).
+
+    results : un dict {name, default_branch, findings} par dépôt audité
+    errors : un dict {repository, error} par dépôt qui n'a pas pu être audité
+    excluded : noms des dépôts exclus (forks, archivés, exclude_repos)
+    code : code de sortie calculé par exit_code
+    """
+    by_check = {check: 0 for check in CHECKS}
+    non_compliant = 0
+    for repo in results:
+        if repo["findings"]:
+            non_compliant += 1
+        for finding in repo["findings"]:
+            by_check[finding] += 1
+    return {
+        "tool": "repoaudit",
+        "platform": platform,
+        "organization": org,
+        "summary": {
+            "repositories": len(results) + len(excluded) + len(errors),
+            "audited": len(results),
+            "excluded": len(excluded),
+            "errors": len(errors),
+            "non_compliant": non_compliant,
+            "by_check": by_check,
+        },
+        "repositories": results,
+        "errors": errors,
+        "exit_code": code,
+    }
 
 
 def render_text(report):
