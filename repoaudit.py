@@ -6,12 +6,23 @@ Responsable : Romain
 import argparse
 import json
 import logging
+import os
 import sys
 
 log = logging.getLogger("repoaudit")
 
 CHECKS = ["no_ci", "no_readme", "no_license", "unprotected_default"]
+DEFAULT_CONFIG = {
+    "api_url": "https://api.github.com",
+    "fail_on": ["no_ci", "unprotected_default"],
+    "exclude_repos": [],
+    "cache_dir": "cache",
+    "timeout_s": 10,
+}
 
+
+class ConfigError(Exception):
+    """Config absente ou invalide : code de sortie 2"""
 
 def parse_args(argv=None):
     """Arguments : plateforme (github|gitlab), organisation, --config, --limit, --format (json|text), --output, --verbose."""
@@ -52,7 +63,39 @@ def exit_code(results, errors, fail_on):
 def load_config(path):
     """Lit le JSON de config et vérifie les clés (api_url, fail_on, exclude_repos,
     cache_dir, timeout_s). Config invalide -> code 2."""
-    raise NotImplementedError
+    if path is None:
+        if not os.path.exists("repoaudit.json"):
+            log.info("pas de repoaudit.json : configuration par défaut")
+            return dict(DEFAULT_CONFIG)
+        path = "repoaudit.json"
+    try:
+        with open(path, encoding="utf-8-sig") as f:
+            data = json.load(f)
+    except OSError as e:
+        raise ConfigError(f"impossible de lire {path} : {e}")
+    except json.JSONDecodeError as e:
+        raise ConfigError(f"{path} n'est pas un JSON valide : {e}")
+    if not isinstance(data, dict):
+        raise ConfigError(f"{path} doit contenir un objet JSON {{...}}")
+    unknown = set(data) - set(DEFAULT_CONFIG)
+    if unknown:
+        raise ConfigError(f"clés inconnues dans {path} : {', '.join(sorted(unknown))}")
+
+    config = dict(DEFAULT_CONFIG)
+    config.update(data)
+    if not isinstance(config["api_url"], str) or not config["api_url"]:
+        raise ConfigError("api_url doit être une chaîne non vide")
+    if not isinstance(config["fail_on"], list) or any(c not in CHECKS for c in config["fail_on"]):
+        raise ConfigError(f"fail_on doit être une liste prise dans {CHECKS}")
+    if not isinstance(config["exclude_repos"], list) or not all(isinstance(n, str) for n in config["exclude_repos"]):
+        raise ConfigError("exclude_repos doit être une liste de noms de dépôts")
+    if not isinstance(config["cache_dir"], str) or not config["cache_dir"]:
+        raise ConfigError("cache_dir doit être une chaîne non vide")
+    timeout = config["timeout_s"]
+    if isinstance(timeout, bool) or not isinstance(timeout, (int, float)) or timeout <= 0:
+        raise ConfigError("timeout_s doit être un nombre positif")
+    log.debug("configuration chargée depuis %s", path)
+    return config
 
 
 def build_report(platform, org, results, errors, excluded):
