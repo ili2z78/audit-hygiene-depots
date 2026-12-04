@@ -1,0 +1,70 @@
+name: ci
+
+on: push
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ secrets.AUDIT_TOKEN }}
+      ORG: acme-demo-ilian
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Installation dans un venv neuf
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r requirements.txt
+
+      - name: --help
+        run: .venv/bin/python repoaudit.py --help
+
+      - name: "Témoin 1 : audit de l'organisation, code 1"
+        run: |
+          code=0; .venv/bin/python repoaudit.py github "$ORG" --config config.example.json --format json --output report.json || code=$?
+          echo "code de sortie : $code"
+          test "$code" -eq 1
+
+      - name: "Témoin 1 : constats égaux à expected.json"
+        run: |
+          .venv/bin/python -c "
+          import json
+          report = json.load(open('report.json', encoding='utf-8'))
+          expected = json.load(open('expected.json', encoding='utf-8'))
+          got = {r['name']: sorted(r['findings']) for r in report['repositories']}
+          want = {name: sorted(f) for name, f in expected.items()}
+          assert not report['errors'], report['errors']
+          assert got == want, f'obtenu {got}, attendu {want}'
+          print('constats conformes à expected.json')
+          "
+
+      - name: "Témoin 2 : dépôt conforme seul, code 0"
+        run: |
+          code=0; .venv/bin/python repoaudit.py github "$ORG" --config configs/conforme-only.json --format json --output report-conforme.json || code=$?
+          echo "code de sortie : $code"
+          test "$code" -eq 0
+
+      - name: "Témoin 3 : organisation inexistante, code 2"
+        run: |
+          code=0; .venv/bin/python repoaudit.py github acme-demo-ilian-inexistante --config config.example.json --format json --output report-absent.json || code=$?
+          echo "code de sortie : $code"
+          test "$code" -eq 2
+
+      - name: "Témoin 4 : le token n'apparaît ni dans les rapports ni dans cache/"
+        run: |
+          if [ -z "$GITHUB_TOKEN" ]; then echo "pas de token configuré"; exit 0; fi
+          if grep -rqF -- "$GITHUB_TOKEN" report*.json cache/ 2>/dev/null; then
+            echo "TOKEN TROUVÉ"; exit 1
+          fi
+          echo "token absent des rapports et du cache"
+
+      - name: Rapport en artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: report
+          path: report.json
