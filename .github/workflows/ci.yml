@@ -23,6 +23,9 @@ jobs:
       - name: --help
         run: .venv/bin/python repoaudit.py --help
 
+      - name: Tests pytest
+        run: .venv/bin/python -m pytest -v
+
       - name: "Témoin 1 : audit de l'organisation, code 1"
         run: |
           code=0; .venv/bin/python repoaudit.py github "$ORG" --config config.example.json --format json --output report.json || code=$?

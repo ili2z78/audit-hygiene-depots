@@ -4,3 +4,4 @@ cache/
 reports/
 .env
 report*.json
+.pytest_cache/
