@@ -3,8 +3,10 @@
 Responsable : Ilian
 """
 
+import json
 import logging
 import os
+import re
 
 import requests
 
@@ -25,6 +27,73 @@ class ApiError(Exception):
         self.fatal = fatal
 
 
+# Enregistrement et rejeu des réponses de l'API, pour la démo si le réseau bloque :
+#   REPOAUDIT_RECORD_DIR=demo/api  -> chaque réponse est enregistrée dans ce dossier
+#   REPOAUDIT_REPLAY_DIR=demo/api  -> les réponses sont relues, aucun appel réseau
+# Seuls le code HTTP, le quota restant, le lien "next" et le JSON sont gardés :
+# rien de la requête (donc pas le token) n'est écrit.
+
+
+def _record_path(directory, url, params):
+    """Nom de fichier tiré de l'URL et des paramètres, ex. orgs_acme_repos_per_page_100.json"""
+    key = url.split("://", 1)[-1].split("/", 1)[-1]
+    if params:
+        key += "_" + "_".join(f"{k}_{v}" for k, v in sorted(params.items()))
+    return os.path.join(directory, re.sub(r"[^A-Za-z0-9]+", "_", key).strip("_") + ".json")
+
+
+def _record(directory, url, params, response):
+    try:
+        body = response.json()
+    except ValueError:
+        body = None
+    saved = {
+        "status": response.status_code,
+        "rate_remaining": response.headers.get("X-RateLimit-Remaining"),
+        "next": response.links.get("next", {}).get("url"),
+        "body": body,
+    }
+    os.makedirs(directory, exist_ok=True)
+    path = _record_path(directory, url, params)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(saved, f, indent=2, ensure_ascii=False)
+    log.debug("réponse enregistrée dans %s", path)
+
+
+class ReplayResponse:
+    """Réponse relue depuis un fichier, avec ce dont api_get a besoin."""
+
+    def __init__(self, saved):
+        self.status_code = saved["status"]
+        self.ok = 200 <= self.status_code < 300
+        self.headers = {}
+        if saved["rate_remaining"] is not None:
+            self.headers["X-RateLimit-Remaining"] = saved["rate_remaining"]
+        self.links = {"next": {"url": saved["next"]}} if saved["next"] else {}
+        self._body = saved["body"]
+
+    def json(self):
+        if self._body is None:
+            raise ValueError("pas de JSON enregistré")
+        return self._body
+
+
+class ReplaySession:
+    """Remplace requests.Session : lit les réponses dans un dossier au lieu du réseau."""
+
+    def __init__(self, directory):
+        self.directory = directory
+        self.headers = {}
+
+    def get(self, url, params=None, timeout=None):
+        path = _record_path(self.directory, url, params)
+        try:
+            with open(path, encoding="utf-8") as f:
+                return ReplayResponse(json.load(f))
+        except FileNotFoundError:
+            raise requests.ConnectionError(f"aucune réponse enregistrée pour {url}") from None
+
+
 def api_get(session, url, params, timeout_s):
     """Fait un GET et transforme toute erreur en ApiError.
 
@@ -37,6 +106,10 @@ def api_get(session, url, params, timeout_s):
         raise ApiError(f"timeout après {timeout_s} s")
     except requests.ConnectionError:
         raise ApiError("connexion impossible à l'API")
+
+    record_dir = os.environ.get("REPOAUDIT_RECORD_DIR")
+    if record_dir:
+        _record(record_dir, url, params, response)
 
     remaining = response.headers.get("X-RateLimit-Remaining")
     if remaining is not None:
@@ -67,6 +140,11 @@ def make_session():
     Le token est lu dans GITHUB_TOKEN avec os.environ.get : sans token, les appels sont
     anonymes (60 par heure). Le token n'est jamais logué ni mis dans une URL.
     """
+    replay_dir = os.environ.get("REPOAUDIT_REPLAY_DIR")
+    if replay_dir:
+        log.warning("mode rejeu : réponses de l'API lues dans %s, aucun appel réseau", replay_dir)
+        return ReplaySession(replay_dir)
+
     session = requests.Session()
     session.headers["Accept"] = "application/vnd.github+json"
     session.headers["X-GitHub-Api-Version"] = "2022-11-28"
