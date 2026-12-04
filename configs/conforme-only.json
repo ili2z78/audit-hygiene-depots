@@ -1,0 +1,7 @@
+{
+    "api_url": "https://api.github.com",
+    "fail_on": ["no_ci", "unprotected_default"],
+    "exclude_repos": ["repo-sans-readme", "repo-sans-licence", "repo-sans-ci", "repo-non-protege"],
+    "cache_dir": "cache",
+    "timeout_s": 10
+}

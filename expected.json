@@ -1,0 +1,7 @@
+{
+    "repo-conforme": [],
+    "repo-sans-readme": ["no_readme"],
+    "repo-sans-licence": ["no_license"],
+    "repo-sans-ci": ["no_ci"],
+    "repo-non-protege": ["unprotected_default"]
+}
