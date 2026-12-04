@@ -1,0 +1,104 @@
+{
+  "status": 200,
+  "rate_remaining": "49",
+  "next": null,
+  "body": {
+    "name": "main",
+    "commit": {
+      "sha": "b2a4ad92b8a88fbc8c16a1c2320a5fc6358fdb36",
+      "node_id": "C_kwDOWCpwp9oAKGIyYTRhZDkyYjhhODhmYmM4YzE2YTFjMjMyMGE1ZmM2MzU4ZmRiMzY",
+      "commit": {
+        "author": {
+          "name": "ili2z78",
+          "email": "159238268+ili2z78@users.noreply.github.com",
+          "date": "2026-12-01T11:05:21Z"
+        },
+        "committer": {
+          "name": "GitHub",
+          "email": "noreply@github.com",
+          "date": "2026-12-01T11:05:21Z"
+        },
+        "message": "Add CI workflow configuration in ci.yml",
+        "tree": {
+          "sha": "cde28a7568a93b4cf64e1bacadfedfc9980ea82b",
+          "url": "https://api.github.com/repos/acme-demo-ilian/repo-sans-readme/git/trees/cde28a7568a93b4cf64e1bacadfedfc9980ea82b"
+        },
+        "url": "https://api.github.com/repos/acme-demo-ilian/repo-sans-readme/git/commits/b2a4ad92b8a88fbc8c16a1c2320a5fc6358fdb36",
+        "comment_count": 0,
+        "verification": {
+          "verified": true,
+          "reason": "valid",
+          "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrDqnxCRC1aQ7uu5UhlAAANvIQAJeb7l5hgZ8V+Ys4cJf+r31B\nbwKV07e0Bf4jbgbYspB/cY2yLDCaadrczN/UKWQMt1intAMhG9V1jAmA/RtzRlAP\ncWVBYCMGiJtivhcgXNWS7n/lWANkINqhUwImSB8yuEgR9lYMdNs3a8MjJv7oPV6D\nzzmHdoegYCeM8BcYZBQ+LoP/8/4IGmynhGZa3UdVH0GNkn/ZwA0rofAY4kfgCDCL\nizGKvHymeCqzH7fCi+BOlr29sdW6qLAIj+csqzgiN2XvMyVgu+UvCdrTmhyVyLC2\npNZKYGQK/sRlmw24YUPejtOi/JPrIScs4H8vkzqlU8fnFuqFwun/ApT46TgBxqiy\nDmRZl4Nkv5Fd20VRlQ8hNh2Hncgr5ReRP2sL2RMDnt3piqK+o6vie3ks/8sO77ee\nPSdClzEJCu+yhjSzDUXtA0lTYwI22+LvWMt1JRjZKX0cDkRwSTH1JwP5LbIywUWy\nkJ1b6X3fGz6gBnU63jmUzCdFzb1G75wbyqf5JOMJ4FIq/aKC0iwuBlgFYDNbDBn1\n6r2r/TM4SBW9lBtTgsrD2Fjh1QneU2QbCHAVCtkSu7v9S2nJUn2kGzIfLcoV8Hdu\nwgSd1K4nd2gvz3D/Sl/K03306Mp0+4M+/YKMKbiEa8e69ZOf4wVNkEJHsizBlVwl\nYHMWYFOiEfIUOYq5QUll\n=ojbR\n-----END PGP SIGNATURE-----\n",
+          "payload": "tree cde28a7568a93b4cf64e1bacadfedfc9980ea82b\nparent 19b667ce4096bd77042e2269929063f755987b22\nauthor ili2z78 <159238268+ili2z78@users.noreply.github.com> 1796123121 +0100\ncommitter GitHub <noreply@github.com> 1796123121 +0100\n\nAdd CI workflow configuration in ci.yml",
+          "verified_at": "2026-12-01T11:05:22Z"
+        }
+      },
+      "url": "https://api.github.com/repos/acme-demo-ilian/repo-sans-readme/commits/b2a4ad92b8a88fbc8c16a1c2320a5fc6358fdb36",
+      "html_url": "https://github.com/acme-demo-ilian/repo-sans-readme/commit/b2a4ad92b8a88fbc8c16a1c2320a5fc6358fdb36",
+      "comments_url": "https://api.github.com/repos/acme-demo-ilian/repo-sans-readme/commits/b2a4ad92b8a88fbc8c16a1c2320a5fc6358fdb36/comments",
+      "author": {
+        "login": "ili2z78",
+        "id": 159238268,
+        "node_id": "U_kgDOCX3IfA",
+        "avatar_url": "https://avatars.githubusercontent.com/u/159238268?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/ili2z78",
+        "html_url": "https://github.com/ili2z78",
+        "followers_url": "https://api.github.com/users/ili2z78/followers",
+        "following_url": "https://api.github.com/users/ili2z78/following{/other_user}",
+        "gists_url": "https://api.github.com/users/ili2z78/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/ili2z78/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/ili2z78/subscriptions",
+        "organizations_url": "https://api.github.com/users/ili2z78/orgs",
+        "repos_url": "https://api.github.com/users/ili2z78/repos",
+        "events_url": "https://api.github.com/users/ili2z78/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/ili2z78/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "committer": {
+        "login": "web-flow",
+        "id": 19864447,
+        "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+        "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/web-flow",
+        "html_url": "https://github.com/web-flow",
+        "followers_url": "https://api.github.com/users/web-flow/followers",
+        "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+        "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+        "organizations_url": "https://api.github.com/users/web-flow/orgs",
+        "repos_url": "https://api.github.com/users/web-flow/repos",
+        "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/web-flow/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "parents": [
+        {
+          "sha": "19b667ce4096bd77042e2269929063f755987b22",
+          "url": "https://api.github.com/repos/acme-demo-ilian/repo-sans-readme/commits/19b667ce4096bd77042e2269929063f755987b22",
+          "html_url": "https://github.com/acme-demo-ilian/repo-sans-readme/commit/19b667ce4096bd77042e2269929063f755987b22"
+        }
+      ]
+    },
+    "_links": {
+      "self": "https://api.github.com/repos/acme-demo-ilian/repo-sans-readme/branches/main",
+      "html": "https://github.com/acme-demo-ilian/repo-sans-readme/tree/main"
+    },
+    "protected": true,
+    "protection": {
+      "enabled": true,
+      "required_status_checks": {
+        "enforcement_level": "off",
+        "contexts": [],
+        "checks": []
+      }
+    },
+    "protection_url": "https://api.github.com/repos/acme-demo-ilian/repo-sans-readme/branches/main/protection"
+  }
+}
