@@ -245,6 +245,9 @@ def main(argv=None):
         except git_files.GitError as e:
             log.warning("%s non audité : %s", repo["name"], e)
             errors.append({"repository": repo["name"], "error": str(e)})
+        except Exception:
+            log.exception("erreur inattendue pendant l'audit de %s", repo["name"])
+            sys.exit(2)
     code = exit_code(results, errors, config["fail_on"])
     report = build_report("github", args.organisation, results, errors, excluded, code)
     if args.format == "json":
@@ -265,7 +268,8 @@ def main(argv=None):
         log.info("rapport écrit dans %s", args.output)
     else:
         sys.stdout.write(text + "\n")
-    sys.exit(code)        
+    sys.exit(code)
+
 
 if __name__ == "__main__":
-    main()
+    main()        
