@@ -21,10 +21,12 @@ Chacun relit le code des autres avant la soutenance.
 
 | Partie | État |
 |---|---|
-| `github_api.py` | Fait : `make_session`, `list_repos`, `is_protected`, `api_get`, erreurs fatales / non fatales, 403 quota ou accès interdit, réponse non JSON. Reste : réponses enregistrées pour la démo |
-| `git_files.py`, `checks.py` | À faire |
-| `repoaudit.py` | À faire |
-| CI, `expected.json`, `docs/conception.md` | À faire |
+| `github_api.py` | Fait : session, liste paginée, protection, erreurs fatales / par dépôt, 403 quota ou accès interdit, réponse non JSON, enregistrement et rejeu des réponses |
+| `git_files.py` | À faire |
+| `checks.py` | En cours : `no_readme` fait |
+| `repoaudit.py` | Fait : arguments, config, rapport JSON et texte, codes de sortie, enchaînement |
+| CI, `expected.json`, `configs/conforme-only.json`, `demo/api/` | Fait. La CI passera au vert quand `git_files.py` et `checks.py` seront finis |
+| `docs/conception.md`, rapport d'exemple | À faire |
 
 ### Utiliser `github_api.py`
 
@@ -85,7 +87,15 @@ Sous Windows, si PowerShell refuse d'activer le venv (« l'exécution de scripts
 
 ## Variables d'environnement
 
-- `GITHUB_TOKEN` : token GitHub en lecture seule
+- `GITHUB_TOKEN` : token GitHub en lecture seule (facultatif sur l'organisation de test, dont les dépôts sont publics ; sans token, 60 appels par heure). En CI, il vient du secret `AUDIT_TOKEN`.
+- `REPOAUDIT_RECORD_DIR` : si défini, chaque réponse de l'API est enregistrée dans ce dossier
+- `REPOAUDIT_REPLAY_DIR` : si défini, les réponses de l'API sont relues dans ce dossier, sans appel réseau. Les réponses de l'organisation de test sont dans `demo/api/` :
+
+```
+REPOAUDIT_REPLAY_DIR=demo/api python repoaudit.py github acme-demo-ilian
+```
+
+Seule la réponse est enregistrée (code HTTP, quota restant, lien de page suivante, JSON), jamais la requête : le token ne peut pas s'y retrouver. Les clones git ont toujours besoin du réseau, sauf si `cache/` est déjà rempli.
 
 ## Limites
 
