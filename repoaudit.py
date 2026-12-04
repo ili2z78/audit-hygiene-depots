@@ -4,6 +4,8 @@ Responsable : Romain
 """
 
 import argparse
+import csv
+import io
 import json
 import logging
 import os
@@ -42,7 +44,7 @@ def parse_args(argv=None):
                         help="configuration JSON (défaut : repoaudit.json s'il existe)")
     parser.add_argument("--limit", type=int, default=None,
                         help="nombre maximum de dépôts audités")
-    parser.add_argument("--format", choices=["json", "text"], default="text",
+    parser.add_argument("--format", choices=["json", "text", "csv"], default="text",
                         help="format du rapport (défaut : text)")
     parser.add_argument("--output", default=None,
                         help="fichier où écrire le rapport (défaut : stdout)")
@@ -158,6 +160,25 @@ def render_text(report):
     lines.append(f"Code de sortie : {report['exit_code']}")
     return "\n".join(lines)
 
+def render_csv(report):
+    """Une ligne par dépôt (audité ou en erreur), pour un tableur."""
+    fields = ["repository", "default_branch", "status", *CHECKS, "error"]
+    out = io.StringIO()
+    writer = csv.DictWriter(out, fieldnames=fields, lineterminator="\n")
+    writer.writeheader()
+    for repo in report["repositories"]:
+        row = {
+            "repository": repo["name"],
+            "default_branch": repo["default_branch"],
+            "status": "non conforme" if repo["findings"] else "conforme",
+        }
+        for check in CHECKS:
+            row[check] = "oui" if check in repo["findings"] else "non"
+        writer.writerow(row)
+    for err in report["errors"]:
+        writer.writerow({"repository": err["repository"], "status": "erreur", "error": err["error"]})
+    return out.getvalue().rstrip("\n")
+
 def audit_repo(session, config, org, repo):
     """Audite un dépôt : renvoie {name, default_branch, findings}.
 
@@ -228,6 +249,8 @@ def main(argv=None):
     report = build_report("github", args.organisation, results, errors, excluded, code)
     if args.format == "json":
         text = json.dumps(report, indent=2, ensure_ascii=False)
+    elif args.format == "csv":
+        text = render_csv(report)
     else:
         text = render_text(report)
 
