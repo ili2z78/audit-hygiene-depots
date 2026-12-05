@@ -28,7 +28,6 @@ def no_license(root_files):
     return True
 
 
-
 def unprotected_default(protected):
     """La branche par défaut n'est pas protégée."""
     return not protected
@@ -36,5 +35,13 @@ def unprotected_default(protected):
 
 def findings_for(root_files, workflow_files, protected):
     """Renvoie la liste des identifiants trouvés, ex. ["no_license", "unprotected_default"]."""
-    raise NotImplementedError
-    
+    findings = []
+    if no_ci(workflow_files):
+        findings.append("no_ci")
+    if no_readme(root_files):
+        findings.append("no_readme")
+    if no_license(root_files):
+        findings.append("no_license")
+    if unprotected_default(protected):
+        findings.append("unprotected_default")
+    return findings
