@@ -107,4 +107,6 @@ Seule la réponse est enregistrée (code HTTP, quota restant, lien de page suiva
 
 ## Usage de l'IA
 
-À compléter.
+**Tom** : j'ai utilisé un assistant IA (Claude) comme tuteur. Pour `checks.py`, il m'a posé des questions et corrigé mes essais ; j'ai écrit et testé chaque fonction dans l'interpréteur (par exemple mon premier `startswith("COPYING", "LICENSE")` levait un TypeError, le 2e argument étant une position). Pour `git_files.py`, j'ai écrit et testé `run_git` avec lui ; il a proposé le code de `clone_bare`, `list_root_files` et `list_workflows`, que j'ai relu, testé sur l'organisation de test et que je sais expliquer. Je ne lui ai jamais donné de token.
+
+À compléter par Ilian et Romain.
