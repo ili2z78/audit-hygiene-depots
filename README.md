@@ -22,10 +22,10 @@ Chacun relit le code des autres avant la soutenance.
 | Partie | État |
 |---|---|
 | `github_api.py` | Fait : session, liste paginée, protection, erreurs fatales / par dépôt, 403 quota ou accès interdit, réponse non JSON, enregistrement et rejeu des réponses |
-| `git_files.py` | À faire |
-| `checks.py` | En cours : `no_readme` fait |
+| `git_files.py` | Fait : `run_git` (liste d'arguments, timeout, erreurs en `GitError`), clone partiel `--bare --filter=blob:none` gardé en cache, `git ls-tree` pour la racine et `.github/workflows/` |
+| `checks.py` | Fait : les 4 contrôles et `findings_for` |
 | `repoaudit.py` | Fait : arguments, config, rapport JSON et texte, codes de sortie, enchaînement |
-| CI, `expected.json`, `configs/conforme-only.json`, `demo/api/` | Fait. La CI passera au vert quand `git_files.py` et `checks.py` seront finis |
+| CI, `expected.json`, `configs/conforme-only.json`, `demo/api/` | Fait. La CI est verte depuis le commit e3f5c89 |
 | `docs/conception.md`, rapport d'exemple | À faire |
 
 ### Utiliser `github_api.py`
@@ -99,7 +99,11 @@ Seule la réponse est enregistrée (code HTTP, quota restant, lien de page suiva
 
 ## Limites
 
-À compléter.
+- `no_license` reconnaît les fichiers dont le nom commence par `LICENSE` ou `COPYING` (sans tenir compte de la casse), comme le demande le sujet. Un fichier `LICENCE.md` (orthographe française) n'est pas reconnu : le dépôt est signalé à tort.
+- `no_ci` regarde seulement s'il existe un fichier `.yml` ou `.yaml` dans `.github/workflows/`. Il ne vérifie pas que le workflow est valide ni qu'il tourne.
+- Les fichiers sont lus sur la branche par défaut uniquement.
+
+À compléter par Ilian et Romain.
 
 ## Usage de l'IA
 
