@@ -6,7 +6,10 @@ Responsable : Tom
 
 def no_ci(workflow_files):
     """Aucun fichier .yml dans .github/workflows/."""
-    raise NotImplementedError
+    for name in workflow_files:
+        if name.lower().endswith(".yml") or name.lower().endswith(".yaml"):
+            return False
+    return True
 
 
 def no_readme(root_files):
