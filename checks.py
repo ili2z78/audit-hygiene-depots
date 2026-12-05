@@ -10,15 +10,20 @@ def no_ci(workflow_files):
 
 
 def no_readme(root_files):
+    """Aucun fichier README* à la racine."""
     for name in root_files:
         if name.upper().startswith("README"):
             return False
-    return True        
-        
+    return True
+
 
 def no_license(root_files):
     """Aucun fichier LICENSE* ou COPYING* à la racine."""
-    raise NotImplementedError
+    for name in root_files:
+        if name.upper().startswith("COPYING") or name.upper().startswith("LICENSE"):
+            return False
+    return True
+
 
 
 def unprotected_default(protected):
