@@ -1,0 +1,11 @@
+repoaudit : github / acme-demo-ilian
+5 dépôts : 5 audités, 0 exclus, 0 en erreur, 4 non conformes
+Par contrôle : no_ci 1, no_readme 1, no_license 1, unprotected_default 1
+
+  repo-conforme (main) : conforme
+  repo-sans-readme (main) : no_readme
+  repo-sans-licence (main) : no_license
+  repo-sans-ci (main) : no_ci
+  repo-non-protege (main) : unprotected_default
+
+Code de sortie : 1

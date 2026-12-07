@@ -1,0 +1,55 @@
+{
+  "tool": "repoaudit",
+  "platform": "github",
+  "organization": "acme-demo-ilian",
+  "summary": {
+    "repositories": 5,
+    "audited": 5,
+    "excluded": 0,
+    "errors": 0,
+    "non_compliant": 4,
+    "by_check": {
+      "no_ci": 1,
+      "no_readme": 1,
+      "no_license": 1,
+      "unprotected_default": 1
+    }
+  },
+  "repositories": [
+    {
+      "name": "repo-conforme",
+      "default_branch": "main",
+      "findings": []
+    },
+    {
+      "name": "repo-sans-readme",
+      "default_branch": "main",
+      "findings": [
+        "no_readme"
+      ]
+    },
+    {
+      "name": "repo-sans-licence",
+      "default_branch": "main",
+      "findings": [
+        "no_license"
+      ]
+    },
+    {
+      "name": "repo-sans-ci",
+      "default_branch": "main",
+      "findings": [
+        "no_ci"
+      ]
+    },
+    {
+      "name": "repo-non-protege",
+      "default_branch": "main",
+      "findings": [
+        "unprotected_default"
+      ]
+    }
+  ],
+  "errors": [],
+  "exit_code": 1
+}
