@@ -34,7 +34,7 @@ def unprotected_default(protected):
 
 
 def findings_for(root_files, workflow_files, protected):
-    """Renvoie la liste des identifiants trouvés, ex. ["no_license", "unprotected_default"]."""
+    """Liste des constats du dépôt."""
     findings = []
     if no_ci(workflow_files):
         findings.append("no_ci")

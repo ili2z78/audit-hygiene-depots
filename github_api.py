@@ -14,28 +14,19 @@ log = logging.getLogger(__name__)
 
 
 class ApiError(Exception):
-    """Erreur de l'API GitHub.
-
-    fatal=True : l'audit entier ne peut pas continuer (token invalide, quota épuisé,
-    réseau injoignable). fatal=False : seul l'appel en cours a échoué (ex. 404 sur la
-    branche d'un dépôt vide), le dépôt va dans errors et l'audit des autres continue.
-    Dans les deux cas l'outil finit en code 2.
-    """
+    """Erreur API. fatal=False : seul le dépôt en cours est touché, on continue."""
 
     def __init__(self, message, fatal=True):
         super().__init__(message)
         self.fatal = fatal
 
 
-# Enregistrement et rejeu des réponses de l'API, pour la démo si le réseau bloque :
-#   REPOAUDIT_RECORD_DIR=demo/api  -> chaque réponse est enregistrée dans ce dossier
-#   REPOAUDIT_REPLAY_DIR=demo/api  -> les réponses sont relues, aucun appel réseau
-# Seuls le code HTTP, le quota restant, le lien "next" et le JSON sont gardés :
-# rien de la requête (donc pas le token) n'est écrit.
+# REPOAUDIT_RECORD_DIR / REPOAUDIT_REPLAY_DIR : enregistrer puis rejouer les réponses
+# (démo sans réseau). On n'écrit que la réponse, jamais la requête ni le token.
 
 
 def _record_path(directory, url, params):
-    """Nom de fichier tiré de l'URL et des paramètres, ex. orgs_acme_repos_per_page_100.json"""
+    """ex. orgs_acme_repos_per_page_100.json"""
     key = url.split("://", 1)[-1].split("/", 1)[-1]
     if params:
         key += "_" + "_".join(f"{k}_{v}" for k, v in sorted(params.items()))
@@ -61,7 +52,7 @@ def _record(directory, url, params, response):
 
 
 class ReplayResponse:
-    """Réponse relue depuis un fichier, avec ce dont api_get a besoin."""
+    """Réponse relue depuis un fichier."""
 
     def __init__(self, saved):
         self.status_code = saved["status"]
@@ -79,7 +70,7 @@ class ReplayResponse:
 
 
 class ReplaySession:
-    """Remplace requests.Session : lit les réponses dans un dossier au lieu du réseau."""
+    """Remplace requests.Session en mode rejeu."""
 
     def __init__(self, directory):
         self.directory = directory
@@ -95,10 +86,7 @@ class ReplaySession:
 
 
 def api_get(session, url, params, timeout_s):
-    """Fait un GET et transforme toute erreur en ApiError.
-
-    Renvoie (response, data) : la réponse (pour response.links) et le JSON décodé.
-    """
+    """GET avec gestion des erreurs. Renvoie (response, data)."""
     log.debug("GET %s", url)
     try:
         response = session.get(url, params=params, timeout=timeout_s)
@@ -135,11 +123,7 @@ def api_get(session, url, params, timeout_s):
 
 
 def make_session():
-    """Crée une requests.Session avec l'en-tête Authorization: Bearer <token>.
-
-    Le token est lu dans GITHUB_TOKEN avec os.environ.get : sans token, les appels sont
-    anonymes (60 par heure). Le token n'est jamais logué ni mis dans une URL.
-    """
+    """Session avec le token GITHUB_TOKEN dans l'en-tête (facultatif)."""
     replay_dir = os.environ.get("REPOAUDIT_REPLAY_DIR")
     if replay_dir:
         log.warning("mode rejeu : réponses de l'API lues dans %s, aucun appel réseau", replay_dir)
@@ -158,15 +142,7 @@ def make_session():
 
 
 def list_repos(session, api_url, org, timeout_s):
-    """Renvoie la liste des dépôts de l'organisation.
-
-    GET {api_url}/orgs/{org}/repos?per_page=100, en suivant response.links["next"].
-    Exclut les dépôts archivés et les forks.
-    Renvoie (repos, excluded) :
-    - repos : liste de {"name", "default_branch", "clone_url"}
-    - excluded : noms des dépôts exclus (archivés ou forks), pour le résumé du rapport
-    Toute erreur ici est fatale : sans la liste des dépôts, il n'y a pas d'audit.
-    """
+    """Dépôts de l'orga, toutes pages. Renvoie (repos, excluded) ; forks et archivés exclus."""
     url = f"{api_url.rstrip('/')}/orgs/{org}/repos"
     params = {"per_page": 100}
     repos = []
@@ -186,7 +162,6 @@ def list_repos(session, api_url, org, timeout_s):
                 "default_branch": repo["default_branch"],
                 "clone_url": repo["clone_url"],
             })
-        # la page suivante est dans l'en-tête Link, requests le découpe pour nous
         if "next" in response.links:
             url = response.links["next"]["url"]
             params = None  # l'URL "next" contient déjà per_page et page
@@ -197,11 +172,7 @@ def list_repos(session, api_url, org, timeout_s):
 
 
 def is_protected(session, api_url, owner, repo, branch, timeout_s):
-    """Renvoie True si la branche est protégée.
-
-    GET {api_url}/repos/{owner}/{repo}/branches/{branch}, champ "protected".
-    Lève ApiError : si e.fatal est False, seul ce dépôt est en erreur.
-    """
+    """Champ protected de la branche."""
     url = f"{api_url.rstrip('/')}/repos/{owner}/{repo}/branches/{branch}"
     _, data = api_get(session, url, None, timeout_s)
     protected = data["protected"]

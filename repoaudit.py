@@ -31,7 +31,7 @@ class ConfigError(Exception):
     """Config absente ou invalide : code de sortie 2"""
 
 def parse_args(argv=None):
-    """Arguments : plateforme (github|gitlab), organisation, --config, --limit, --format (json|text), --output, --verbose."""
+    """Arguments de la ligne de commande."""
     parser = argparse.ArgumentParser(
         prog="repoaudit",
         description="Audit d'hygiène des dépôts d'une organisation GitHub.",
@@ -67,8 +67,7 @@ def exit_code(results, errors, fail_on):
 
 
 def load_config(path):
-    """Lit le JSON de config et vérifie les clés (api_url, fail_on, exclude_repos,
-    cache_dir, timeout_s). Config invalide -> code 2."""
+    """Charge et valide la config."""
     if path is None:
         if not os.path.exists("repoaudit.json"):
             log.info("pas de repoaudit.json : configuration par défaut")
@@ -105,13 +104,7 @@ def load_config(path):
 
 
 def build_report(platform, org, results, errors, excluded, code):
-    """Construit le dict du rapport (voir le format dans le sujet).
-
-    results : un dict {name, default_branch, findings} par dépôt audité
-    errors : un dict {repository, error} par dépôt qui n'a pas pu être audité
-    excluded : noms des dépôts exclus (forks, archivés, exclude_repos)
-    code : code de sortie calculé par exit_code
-    """
+    """Rapport au format du sujet."""
     by_check = {check: 0 for check in CHECKS}
     non_compliant = 0
     for repo in results:
@@ -180,10 +173,7 @@ def render_csv(report):
     return out.getvalue().rstrip("\n")
 
 def audit_repo(session, config, org, repo):
-    """Audite un dépôt : renvoie {name, default_branch, findings}.
-
-    Lève git_files.GitError ou github_api.ApiError si le dépôt n'a pas pu être audité.
-    """
+    """Audite un dépôt. Peut lever GitError ou ApiError."""
     timeout = config["timeout_s"]
     branch = repo["default_branch"]
     path = git_files.clone_bare(repo["clone_url"], config["cache_dir"], repo["name"], timeout)
@@ -195,8 +185,7 @@ def audit_repo(session, config, org, repo):
 
 
 def main(argv=None):
-    """Enchaîne : arguments, config, logs, liste des dépôts, audit de chaque dépôt,
-    rapport sur stdout (ou --output), sys.exit(code)."""
+    """Point d'entrée."""
     args = parse_args(argv)
     logging.basicConfig(
         level=logging.DEBUG if args.verbose else logging.INFO,

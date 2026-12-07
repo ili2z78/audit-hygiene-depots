@@ -16,12 +16,7 @@ class GitError(Exception):
 
 
 def run_git(args, timeout_s):
-    """Lance git avec une liste d'arguments (jamais shell=True).
-
-    subprocess.run(["git", *args], capture_output=True, text=True, timeout=timeout_s)
-    TimeoutExpired, FileNotFoundError ou returncode != 0 -> GitError.
-    Renvoie stdout.
-    """
+    """Lance git (liste d'arguments, pas de shell). Toute erreur -> GitError."""
     try:
         result = subprocess.run(["git", *args], capture_output=True, text=True, timeout=timeout_s)
     except subprocess.TimeoutExpired:
@@ -33,14 +28,8 @@ def run_git(args, timeout_s):
     return result.stdout
 
 
-
 def clone_bare(clone_url, cache_dir, name, timeout_s):
-    """git clone --bare --filter=blob:none <url> <cache_dir>/<name>.git
-
-    Si le clone existe déjà dans le cache, on peut le réutiliser (git fetch).
-    Le clone se fait sans token : l'URL ne doit contenir aucun secret.
-    Renvoie le chemin du clone.
-    """
+    """Clone partiel dans le cache, ou fetch s'il existe déjà. Sans token."""
     path = os.path.join(cache_dir, name + ".git")
     if os.path.isdir(path):
         log.debug("%s : clone déjà dans le cache, mise à jour", name)
@@ -53,13 +42,13 @@ def clone_bare(clone_url, cache_dir, name, timeout_s):
 
 
 def list_root_files(repo_path, branch, timeout_s):
-    """git ls-tree --name-only <branche> : fichiers à la racine. Renvoie une liste."""
+    """Fichiers à la racine de la branche."""
     output = run_git(["-C", repo_path, "ls-tree", "--name-only", branch], timeout_s)
     return output.splitlines()
 
 
 def list_workflows(repo_path, branch, timeout_s):
-    """git ls-tree --name-only <branche> .github/workflows/ . Renvoie une liste."""
+    """Fichiers de .github/workflows/."""
     output = run_git(["-C", repo_path, "ls-tree", "--name-only", branch, ".github/workflows/"], timeout_s)
     return output.splitlines()
 
