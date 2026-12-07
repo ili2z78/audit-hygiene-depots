@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "repoaudit"
+version = "1.0.0"
+description = "Audit d'hygiène des dépôts d'une organisation GitHub : CI, README, licence, branche protégée"
+requires-python = ">=3.10"
+dependencies = ["requests==2.34.2"]
+
+[project.optional-dependencies]
+test = ["pytest==9.2.0"]
+
+[project.scripts]
+repoaudit = "repoaudit:main"
+
+[tool.setuptools]
+py-modules = ["repoaudit", "github_api", "git_files", "checks"]
