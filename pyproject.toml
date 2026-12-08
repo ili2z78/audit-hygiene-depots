@@ -17,3 +17,7 @@ repoaudit = "repoaudit:main"
 
 [tool.setuptools]
 py-modules = ["repoaudit", "github_api", "git_files", "checks"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -26,7 +26,7 @@ Chacun relit le code des autres avant la soutenance.
 | `checks.py` | Fait : les 4 contrôles et `findings_for` |
 | `repoaudit.py` | Fait : arguments, config, rapport JSON et texte, codes de sortie, enchaînement |
 | CI, `expected.json`, `configs/conforme-only.json`, `demo/api/` | Fait. La CI est verte depuis le commit e3f5c89 |
-| Tests pytest | Fait : `test_repoaudit.py` (code de sortie), `test_checks.py` (contrôles), `test_github_api.py` (API sans réseau) |
+| Tests pytest | Fait, dans `tests/` : `test_repoaudit.py` (code de sortie), `test_checks.py` (contrôles), `test_github_api.py` (API sans réseau) |
 | Paquet installable (`pyproject.toml`, commande `repoaudit`) | Fait, vérifié dans la CI |
 | `docs/conception.md`, rapport d'exemple (`demo/report.json`, `demo/report.txt`) | Fait |
 | Extensions : export CSV | Fait |

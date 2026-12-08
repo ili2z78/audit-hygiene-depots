@@ -1,10 +1,13 @@
 """Tests de github_api.py, sans réseau : une fausse session renvoie des réponses préparées."""
 
+from pathlib import Path
+
 import pytest
 
 import github_api
 
 API = "https://api.github.com"
+DEMO_API = Path(__file__).resolve().parent.parent / "demo" / "api"
 
 
 class FakeResponse:
@@ -107,7 +110,7 @@ def test_le_token_va_dans_l_en_tete_et_n_est_pas_logue(monkeypatch, caplog):
 
 
 def test_rejeu_des_reponses_enregistrees(monkeypatch):
-    monkeypatch.setenv("REPOAUDIT_REPLAY_DIR", "demo/api")
+    monkeypatch.setenv("REPOAUDIT_REPLAY_DIR", str(DEMO_API))
     session = github_api.make_session()
     repos, excluded = github_api.list_repos(session, API, "acme-demo-ilian", 10)
     assert len(repos) == 5
