@@ -163,3 +163,4 @@ Je n'ai jamais communiqué de token à Claude.
 **Romain** : je me suis servi de Claude comme tuteur pour `repoaudit.py`. Quand je bloquais, surtout sur argparse, la validation de la config et le format du rapport, je lui posais la question et il corrigeait mes essais. J'ai écrit les fonctions moi-même, une par commit, et je les ai testées sur l'organisation de test avant de pousser. Même chose pour l'export CSV et les tests pytest de `exit_code`. Pour le bug du crash qui sortait en 1, j'ai ajouté un `except Exception` dans la boucle de `main` : il log l'erreur et sort en 2.
 
 Je ne lui ai jamais donné de token nonplus :p
+test
